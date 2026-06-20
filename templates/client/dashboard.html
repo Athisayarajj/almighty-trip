@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard – Almighty Trip Planner{% endblock %}
+{% block content %}
+<main>
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Welcome back, {{ user.name.split()[0] }}! 👋</h1>
+      <p class="page-sub">Here's your travel journey at a glance</p>
+    </div>
+    <a href="{{ url_for('client_explore') }}" class="btn btn-primary">Explore New Trips</a>
+  </div>
+
+  <!-- STATS -->
+  <div class="grid-3" style="margin-bottom:2rem">
+    {% set confirmed = bookings|selectattr('status','eq','confirmed')|list %}
+    {% for icon,label,val,color in [
+      ('🎫','My Bookings', bookings|length, '#4A90E2'),
+      ('✅','Confirmed', confirmed|length, '#27AE60'),
+      ('💳','Total Spent', '₹{:,.0f}'.format(total_spent), '#0D7377'),
+    ] %}
+    <div class="stat-card" style="border-top:4px solid {{ color }}">
+      <div style="font-size:1.75rem;margin-bottom:.5rem">{{ icon }}</div>
+      <div class="stat-val" style="color:{{ color }}">{{ val }}</div>
+      <div class="stat-lbl">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- RECENT BOOKINGS -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <h3 style="font-size:16px;color:var(--deep)">My Trips</h3>
+      <a href="{{ url_for('client_bookings') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if bookings %}
+    {% for b in bookings[:4] %}
+    <div style="display:flex;align-items:center;gap:1rem;padding:12px 0;border-bottom:1px solid var(--cream)">
+      <div style="width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--deep));display:flex;align-items:center;justify-content:center;font-size:1.75rem;flex-shrink:0">{{ b.image }}</div>
+      <div style="flex:1">
+        <strong style="color:var(--deep);font-size:14px">{{ b.trip_title }}</strong>
+        <p style="font-size:12px;color:var(--muted);margin:2px 0">📍 {{ b.destination }} &nbsp;·&nbsp; 📅 {{ b.start_date }}</p>
+        <p style="font-size:12px;color:var(--muted)">{{ b.duration }} &nbsp;·&nbsp; {{ b.passengers }} passenger(s)</p>
+      </div>
+      <div style="text-align:right">
+        <strong style="color:var(--teal);font-size:15px">₹{{ "{:,.0f}".format(b.amount) }}</strong>
+        <p style="margin-top:4px"><span class="badge {{ 'badge-green' if b.status=='confirmed' else ('badge-red' if b.status=='cancelled' else 'badge-yellow') }}">{{ b.status }}</span></p>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div style="text-align:center;padding:3rem;color:var(--muted)">
+      <div style="font-size:3.5rem;margin-bottom:1rem">✈️</div>
+      <p style="font-size:15px;margin-bottom:1rem">No trips booked yet</p>
+      <a href="{{ url_for('client_explore') }}" class="btn btn-primary">Explore Trips</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+</main>
+{% endblock %}

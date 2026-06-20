@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Inquiries – Admin{% endblock %}
+{% block content %}
+<main>
+<div class="container" style="max-width:900px">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Inquiries</h1>
+      <p class="page-sub">{{ inquiries|selectattr('status','eq','new')|list|length }} new · {{ inquiries|length }} total</p>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:1rem">
+  {% for inq in inquiries %}
+  <div class="card" style="border-left:4px solid {{ '#E67E22' if inq.status=='new' else '#27AE60' }}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+          <h3 style="font-size:16px;color:var(--deep)">{{ inq.name }}</h3>
+          <span class="badge {{ 'badge-yellow' if inq.status=='new' else 'badge-green' }}">{{ inq.status }}</span>
+        </div>
+        <div style="display:flex;gap:1rem;font-size:12px;color:var(--muted);margin-bottom:.75rem;flex-wrap:wrap">
+          <span>📧 {{ inq.email }}</span>
+          {% if inq.phone %}<span>📞 {{ inq.phone }}</span>{% endif %}
+          <span>📅 {{ inq.submitted }}</span>
+        </div>
+        <p style="color:var(--text);font-size:14px;line-height:1.6">{{ inq.message }}</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% if inq.status=='new' %}
+        <form method="POST" action="{{ url_for('admin_inquiry_respond', iid=inq.id) }}">
+          <button type="submit" class="btn btn-success btn-sm">✅ Mark Responded</button>
+        </form>
+        {% endif %}
+        <a href="mailto:{{ inq.email }}?subject=Re: Your Trip Inquiry&body=Dear {{ inq.name }}," class="btn btn-outline btn-sm">✉️ Reply Email</a>
+        <form method="POST" action="{{ url_for('admin_inquiry_delete', iid=inq.id) }}" onsubmit="return confirm('Delete this inquiry?')">
+          <button type="submit" class="btn btn-danger btn-sm" style="width:100%">🗑️ Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="card" style="text-align:center;padding:3rem">
+    <div style="font-size:3rem;margin-bottom:1rem">📩</div>
+    <p style="color:var(--muted)">No inquiries yet</p>
+  </div>
+  {% endfor %}
+  </div>
+</div>
+</main>
+{% endblock %}

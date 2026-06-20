@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}All Trips – Almighty Trip Planner{% endblock %}
+{% block content %}
+<main>
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Explore Trips</h1>
+      <p class="page-sub">Discover your next adventure</p>
+    </div>
+  </div>
+  <!-- Category filters -->
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem">
+    {% for cat in ['All','Beach','Nature','Culture','Adventure'] %}
+    <a href="{{ url_for('trips',cat=cat) }}" class="btn {{ 'btn-primary' if active_cat==cat else 'btn-outline' }} btn-sm">{{ cat }}</a>
+    {% endfor %}
+  </div>
+  <!-- Grid -->
+  <div class="grid-3">
+    {% for trip in trips %}
+    {% set avail = trip.seats - trip.booked_seats %}
+    <div class="trip-card">
+      <div class="trip-thumb">{{ trip.image }}</div>
+      <div class="trip-body">
+        <span class="badge badge-blue">{{ trip.category }}</span>
+        <h3 style="margin:.5rem 0 .25rem;font-size:16px;color:var(--deep)">{{ trip.title }}</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:.5rem">📍 {{ trip.destination }} &nbsp;·&nbsp; {{ trip.duration }}</p>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:.75rem">📅 {{ trip.start_date }}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <strong style="color:var(--teal);font-size:16px">₹{{ "{:,.0f}".format(trip.price) }}</strong>
+          <span style="font-size:12px;color:{{ '#27AE60' if avail>0 else '#C0392B' }}">
+            {% if avail==0 %}Fully Booked{% else %}{{ avail }} seat{{ 's' if avail!=1 else '' }} left{% endif %}
+          </span>
+        </div>
+        {% if user %}
+          <a href="{{ url_for('client_book', tid=trip.id) }}" class="btn btn-primary" style="width:100%;justify-content:center" {% if avail==0 %}disabled style="opacity:.5;pointer-events:none"{% endif %}>
+            {% if avail==0 %}Fully Booked{% else %}Book Now{% endif %}
+          </a>
+        {% else %}
+          <a href="{{ url_for('login', portal='client') }}" class="btn btn-primary" style="width:100%;justify-content:center">Sign In to Book</a>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted)">
+      <div style="font-size:3rem;margin-bottom:1rem">✈️</div>
+      <p>No trips found in this category.</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+</main>
+{% endblock %}

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{% block title %}Almighty Trip Planner{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --deep:#1A1A2E; --navy:#16213E; --teal:#0D7377; --teal2:#14A085;
+  --sand:#C8A97E; --cream:#F5F0E8; --white:#fff;
+  --text:#2C2C2A; --muted:#6B6B5F;
+  --danger:#C0392B; --success:#27AE60; --warning:#E67E22; --info:#2980B9;
+  --radius:10px; --radius-lg:16px;
+  --shadow:0 2px 14px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:'Playfair Display',serif}
+
+/* NAV */
+nav{background:var(--deep);height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,0.3)}
+.nav-brand{color:var(--sand);font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-link{color:#aab;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:500;transition:.15s}
+.nav-link:hover,.nav-link.active{color:var(--sand);background:rgba(200,169,126,.12)}
+.nav-btn{background:var(--teal);color:#fff;border:none;padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.nav-btn:hover{background:var(--teal2)}
+.nav-badge{background:var(--sand);color:var(--deep);padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;margin-left:4px}
+
+/* FLASH */
+.flashes{padding:.75rem 2rem;display:flex;flex-direction:column;gap:8px}
+.flash{padding:12px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px}
+.flash.success{background:#e8f5e9;color:#1b5e20;border-left:4px solid var(--success)}
+.flash.danger{background:#ffebee;color:#b71c1c;border-left:4px solid var(--danger)}
+.flash.warning{background:#fff8e1;color:#e65100;border-left:4px solid var(--warning)}
+.flash.info{background:#e3f2fd;color:#0d47a1;border-left:4px solid var(--info)}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius-lg);padding:1.5rem;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.06)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--radius);border:none;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;text-decoration:none}
+.btn-primary{background:var(--teal);color:#fff}.btn-primary:hover{background:var(--teal2)}
+.btn-gold{background:var(--sand);color:var(--deep)}.btn-gold:hover{background:#b8996e}
+.btn-outline{background:transparent;border:1.5px solid var(--teal);color:var(--teal)}.btn-outline:hover{background:#f0faf9}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#a93226}
+.btn-dark{background:var(--deep);color:var(--sand);border:1px solid rgba(200,169,126,.3)}.btn-dark:hover{background:#0d0d20}
+.btn-sm{padding:6px 14px;font-size:12px;border-radius:8px}
+.btn-success{background:var(--success);color:#fff}
+
+/* FORM */
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.form-control{width:100%;padding:10px 14px;border:1.5px solid #d8d0c4;border-radius:var(--radius);font-family:inherit;font-size:14px;background:#fff;outline:none;transition:.15s}
+.form-control:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,115,119,.12)}
+select.form-control{cursor:pointer}
+
+/* BADGE */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.4px}
+.badge-green{background:#e8f5e9;color:#1b5e20}
+.badge-yellow{background:#fff8e1;color:#e65100}
+.badge-blue{background:#e3f2fd;color:#0d47a1}
+.badge-red{background:#ffebee;color:#b71c1c}
+.badge-gray{background:#f0f0f0;color:#555}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;padding:10px 14px;border-bottom:2px solid var(--cream);color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--cream);vertical-align:middle}
+tbody tr:hover{background:var(--cream)}
+
+/* PROGRESS BAR */
+.progress{background:#e8e8e0;border-radius:99px;height:6px;overflow:hidden}
+.progress-bar{height:6px;border-radius:99px;transition:width .3s}
+.progress-teal{background:var(--teal)}
+.progress-warn{background:var(--warning)}
+.progress-danger{background:var(--danger)}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+
+/* STAT CARD */
+.stat-card{background:var(--white);border-radius:var(--radius-lg);padding:1.25rem;text-align:center;box-shadow:var(--shadow)}
+.stat-val{font-size:2rem;font-weight:700;font-family:'Playfair Display',serif}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+
+/* TRIP CARD */
+.trip-card{background:var(--white);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow);transition:.2s}
+.trip-card:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,.12)}
+.trip-thumb{height:130px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;background:linear-gradient(135deg,var(--teal),var(--deep))}
+.trip-body{padding:1.1rem}
+
+/* LAYOUT */
+main{flex:1;padding:2rem}
+.container{max-width:1150px;margin:0 auto}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem}
+.page-title{font-size:1.6rem;color:var(--deep)}
+.page-sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* SIDEBAR LAYOUT */
+.admin-layout{display:flex;min-height:calc(100vh - 64px)}
+.sidebar{width:220px;background:var(--deep);padding:1.5rem 0;flex-shrink:0}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:11px 1.5rem;color:#8888aa;font-size:13px;font-weight:500;transition:.15s;cursor:pointer}
+.sidebar-item:hover,.sidebar-item.active{color:var(--sand);background:rgba(200,169,126,.1);border-left:3px solid var(--sand)}
+.sidebar-section{font-size:10px;font-weight:700;letter-spacing:1px;color:#444466;padding:14px 1.5rem 4px;text-transform:uppercase}
+.content-area{flex:1;padding:2rem;overflow-x:hidden}
+
+/* FOOTER */
+footer{background:var(--deep);color:#8899aa;text-align:center;padding:2rem;font-size:13px;margin-top:auto}
+footer .brand{color:var(--sand);font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:.4rem}
+
+@media(max-width:768px){
+  .grid-3,.grid-4{grid-template-columns:1fr}
+  .grid-2{grid-template-columns:1fr}
+  .admin-layout{flex-direction:column}
+  .sidebar{width:100%;display:flex;flex-wrap:wrap;padding:.5rem}
+  .sidebar-item{padding:8px 12px;font-size:12px}
+}
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a href="{{ url_for('index') }}" class="nav-brand">✈ Almighty Trip Planner</a>
+  <div class="nav-links">
+  {% if user %}
+    {% if user.role == 'admin' %}
+      <a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('admin_trips') }}" class="nav-link {% if 'trip' in request.endpoint %}active{% endif %}">Trips</a>
+      <a href="{{ url_for('admin_clients') }}" class="nav-link {% if 'client' in request.endpoint %}active{% endif %}">Clients</a>
+      <a href="{{ url_for('admin_bookings') }}" class="nav-link {% if 'booking' in request.endpoint %}active{% endif %}">Bookings</a>
+      <a href="{{ url_for('admin_inquiries') }}" class="nav-link {% if 'inquir' in request.endpoint %}active{% endif %}">Inquiries</a>
+      <span class="nav-badge">🛡️ Admin</span>
+    {% else %}
+      <a href="{{ url_for('client_dashboard') }}" class="nav-link {% if request.endpoint=='client_dashboard' %}active{% endif %}">My Dashboard</a>
+      <a href="{{ url_for('client_explore') }}" class="nav-link {% if 'explore' in request.endpoint %}active{% endif %}">Explore Trips</a>
+      <a href="{{ url_for('client_bookings') }}" class="nav-link {% if request.endpoint=='client_bookings' %}active{% endif %}">My Bookings</a>
+      <a href="{{ url_for('client_profile') }}" class="nav-link {% if 'profile' in request.endpoint %}active{% endif %}">Profile</a>
+    {% endif %}
+    <a href="{{ url_for('logout') }}" class="nav-link" style="color:#f88">Logout</a>
+  {% else %}
+    <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+    <a href="{{ url_for('trips') }}" class="nav-link">Trips</a>
+    <a href="{{ url_for('login', portal='admin') }}" class="nav-link">Admin</a>
+    <a href="{{ url_for('login', portal='client') }}" class="nav-btn">Sign In</a>
+  {% endif %}
+  </div>
+</nav>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flashes">
+    {% for cat, msg in messages %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <div class="brand">✈ Almighty Trip Planner</div>
+  <div>Tiruppur, Tamil Nadu &nbsp;|&nbsp; admin@almightytrip.com &nbsp;|&nbsp; +91 99999 99999</div>
+  <div style="margin-top:.4rem">© 2025 Almighty Trip Planner. All rights reserved.</div>
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

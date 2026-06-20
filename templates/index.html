@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Almighty Trip Planner – Your World Awaits{% endblock %}
+{% block extra_css %}
+<style>
+.hero{background:linear-gradient(135deg,#1A1A2E 0%,#16213E 50%,#0F3460 100%);color:#fff;padding:5rem 2rem;text-align:center}
+.hero-tag{color:#C8A97E;font-size:12px;letter-spacing:5px;text-transform:uppercase;margin-bottom:1rem}
+.hero-title{font-size:clamp(2rem,5vw,3.2rem);font-family:'Playfair Display',serif;margin-bottom:1rem;line-height:1.2}
+.hero-sub{font-size:17px;color:#b0b8cc;max-width:540px;margin:0 auto 2.5rem;line-height:1.7}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+.why-card{background:#fff;border-radius:14px;padding:1.5rem;text-align:center;box-shadow:0 2px 14px rgba(0,0,0,.07)}
+.why-icon{font-size:2.5rem;margin-bottom:.75rem}
+.why-title{font-size:15px;font-weight:700;color:#1A1A2E;margin-bottom:.5rem}
+.why-desc{font-size:13px;color:#6B6B5F;line-height:1.6}
+.section{padding:4rem 2rem}
+.section-title{font-size:2rem;margin-bottom:.4rem}
+.section-sub{color:#6B6B5F;margin-bottom:2.5rem}
+.dark-section{background:linear-gradient(135deg,#1A1A2E,#0F3460);color:#fff}
+.featured-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1100px;margin:0 auto}
+.f-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;cursor:pointer;transition:.2s}
+.f-card:hover{transform:translateY(-4px)}
+.f-thumb{height:130px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,#0D7377,#0F3460)}
+.f-body{padding:1.1rem}
+.f-title{color:#fff;font-size:15px;font-weight:600;margin:.5rem 0 .25rem}
+.f-dest{color:#8899aa;font-size:13px;margin-bottom:.75rem}
+.f-row{display:flex;justify-content:space-between;align-items:center}
+.f-price{color:#C8A97E;font-weight:700;font-size:16px}
+.contact-section{background:#fff;padding:4rem 2rem}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO -->
+<div class="hero">
+  <p class="hero-tag">Your World Awaits</p>
+  <h1 class="hero-title">Almighty Trip Planner</h1>
+  <p class="hero-sub">Crafting unforgettable journeys across India and beyond. Every trip is a story waiting to be told.</p>
+  <div class="hero-btns">
+    <a href="{{ url_for('trips') }}" class="btn btn-gold" style="padding:14px 32px;font-size:15px">Explore Trips</a>
+    <a href="{{ url_for('register') }}" class="btn btn-outline" style="padding:14px 32px;font-size:15px;border-color:#aaa;color:#ddd">Join Free</a>
+  </div>
+</div>
+
+<!-- WHY US -->
+<div class="section" style="background:var(--cream)">
+  <div class="container" style="text-align:center">
+    <h2 class="section-title" style="color:var(--deep)">Why Choose Us?</h2>
+    <p class="section-sub">Trusted by hundreds of happy travellers across India</p>
+    <div class="why-grid">
+      {% for icon,title,desc in [
+        ('🗺️','Expert Planning','Customised itineraries crafted by travel experts'),
+        ('💎','Premium Quality','Hand-picked hotels, restaurants and experiences'),
+        ('🛡️','Safe Travel','24/7 support and travel assurance included'),
+        ('💰','Best Prices','Transparent pricing with zero hidden charges')
+      ] %}
+      <div class="why-card">
+        <div class="why-icon">{{ icon }}</div>
+        <div class="why-title">{{ title }}</div>
+        <div class="why-desc">{{ desc }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- FEATURED TRIPS -->
+<div class="section dark-section">
+  <div style="text-align:center;margin-bottom:2.5rem">
+    <h2 class="section-title" style="color:var(--sand)">Featured Trips</h2>
+    <p style="color:#8899aa">Handpicked experiences for every kind of traveller</p>
+  </div>
+  <div class="featured-grid">
+    {% for trip in featured %}
+    <div class="f-card" onclick="window.location='{{ url_for('trips') }}'">
+      <div class="f-thumb">{{ trip.image }}</div>
+      <div class="f-body">
+        <span class="badge badge-blue">{{ trip.category }}</span>
+        <div class="f-title">{{ trip.title }}</div>
+        <div class="f-dest">📍 {{ trip.destination }} &nbsp;·&nbsp; {{ trip.duration }}</div>
+        <div class="f-row">
+          <span class="f-price">₹{{ "{:,.0f}".format(trip.price) }}</span>
+          {% set avail = trip.seats - trip.booked_seats %}
+          <span style="font-size:11px;color:{{ '#27AE60' if avail > 0 else '#C0392B' }}">
+            {{ avail }} seat{{ 's' if avail!=1 else '' }} left
+          </span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:2rem">
+    <a href="{{ url_for('trips') }}" class="btn btn-gold">View All Trips →</a>
+  </div>
+</div>
+
+<!-- CONTACT / INQUIRY -->
+<div class="contact-section" id="contact">
+  <div style="max-width:580px;margin:0 auto">
+    <div style="text-align:center;margin-bottom:2rem">
+      <h2 class="section-title" style="color:var(--deep)">Send an Inquiry</h2>
+      <p style="color:var(--muted)">Have a custom trip in mind? Let us know!</p>
+    </div>
+    <div class="card">
+      <form method="POST" action="{{ url_for('inquiry') }}">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Your Name *</label>
+            <input class="form-control" name="name" placeholder="Priya Sharma" required/>
+          </div>
+          <div class="form-group">
+            <label>Email *</label>
+            <input class="form-control" type="email" name="email" placeholder="priya@example.com" required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input class="form-control" name="phone" placeholder="+91 9876543210"/>
+        </div>
+        <div class="form-group">
+          <label>Message *</label>
+          <textarea class="form-control" name="message" rows="4" placeholder="Tell us about your dream trip..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:13px">Send Inquiry ✉️</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

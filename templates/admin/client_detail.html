@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }} – Admin{% endblock %}
+{% block content %}
+<main>
+<div class="container" style="max-width:900px">
+  <div class="page-header">
+    <div><h1 class="page-title">{{ client.name }}</h1><p class="page-sub">Client Profile</p></div>
+    <a href="{{ url_for('admin_clients') }}" class="btn btn-outline">← Back</a>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.5rem">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:1rem">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.2rem;font-weight:700">{{ client.name[:2].upper() }}</div>
+        <div><h3 style="color:var(--deep)">{{ client.name }}</h3><p style="color:var(--muted);font-size:13px">Client since {{ client.joined }}</p></div>
+      </div>
+      {% for icon,label,val in [('📧','Email',client.email),('📞','Phone',client.phone or '—'),('🗓️','Joined',client.joined)] %}
+      <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--cream);font-size:14px">
+        <span>{{ icon }}</span><span style="color:var(--muted)">{{ label }}:</span><strong>{{ val }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <h3 style="color:var(--deep);margin-bottom:1rem;font-size:16px">Summary</h3>
+      {% set total = bookings|selectattr('status','eq','confirmed')|map(attribute='amount')|sum %}
+      {% for label,val,color in [
+        ('Total Bookings', bookings|length, '#4A90E2'),
+        ('Confirmed', bookings|selectattr('status','eq','confirmed')|list|length, '#27AE60'),
+        ('Total Spent', '₹{:,.0f}'.format(total), '#0D7377'),
+      ] %}
+      <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--cream)">
+        <span style="color:var(--muted);font-size:13px">{{ label }}</span>
+        <strong style="color:{{ color }}">{{ val }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="card" style="padding:0">
+    <div style="padding:1rem 1.5rem;border-bottom:1px solid var(--cream)"><h3 style="font-size:16px;color:var(--deep)">Booking History</h3></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Trip</th><th>Date</th><th>Passengers</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><span style="font-size:1.3rem">{{ b.image }}</span> {{ b.trip_title }}</td>
+          <td style="font-size:13px">{{ b.booked_on }}</td>
+          <td>{{ b.passengers }}</td>
+          <td><strong>₹{{ "{:,.0f}".format(b.amount) }}</strong></td>
+          <td><span class="badge {{ 'badge-green' if b.status=='confirmed' else 'badge-yellow' }}">{{ b.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">No bookings yet</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</main>
+{% endblock %}

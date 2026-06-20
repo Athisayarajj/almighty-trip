@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Bookings – Almighty Trip Planner{% endblock %}
+{% block content %}
+<main>
+<div class="container">
+  <div class="page-header">
+    <div><h1 class="page-title">My Bookings</h1><p class="page-sub">{{ bookings|length }} booking(s)</p></div>
+  </div>
+  {% if bookings %}
+  <div style="display:flex;flex-direction:column;gap:1rem">
+  {% for b in bookings %}
+  <div class="card" style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap">
+    <div style="width:80px;height:80px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--deep));display:flex;align-items:center;justify-content:center;font-size:2.5rem;flex-shrink:0">{{ b.image }}</div>
+    <div style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+        <h3 style="color:var(--deep);font-size:15px">{{ b.trip_title }}</h3>
+        <span class="badge badge-blue">{{ b.category }}</span>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">📍 {{ b.destination }} &nbsp;·&nbsp; {{ b.duration }}</p>
+      <p style="font-size:13px;color:var(--muted)">📅 Departs {{ b.start_date }} &nbsp;·&nbsp; 👥 {{ b.passengers }} passenger(s)</p>
+      <p style="font-size:12px;color:var(--muted)">Booked on {{ b.booked_on }}</p>
+    </div>
+    <div style="text-align:right">
+      <strong style="font-size:1.25rem;color:var(--teal)">₹{{ "{:,.0f}".format(b.amount) }}</strong>
+      <p style="margin-top:6px"><span class="badge {{ 'badge-green' if b.status=='confirmed' else ('badge-red' if b.status=='cancelled' else 'badge-yellow') }}">{{ b.status }}</span></p>
+    </div>
+  </div>
+  {% endfor %}
+  </div>
+  {% else %}
+  <div class="card" style="text-align:center;padding:4rem">
+    <div style="font-size:4rem;margin-bottom:1rem">🎫</div>
+    <h3 style="color:var(--muted)">No bookings yet</h3>
+    <p style="color:var(--muted);margin:.5rem 0 1.5rem">Explore trips and book your first adventure!</p>
+    <a href="{{ url_for('client_explore') }}" class="btn btn-primary">Explore Trips</a>
+  </div>
+  {% endif %}
+</div>
+</main>
+{% endblock %}

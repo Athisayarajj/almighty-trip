@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – Almighty Trip Planner{% endblock %}
+{% block extra_css %}
+<style>
+.occ-bar{margin-bottom:.9rem}
+.occ-label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+</style>
+{% endblock %}
+{% block content %}
+<main>
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Admin Dashboard</h1>
+      <p class="page-sub">Welcome back! Here's your business overview.</p>
+    </div>
+    <span class="badge badge-yellow" style="padding:8px 16px;font-size:13px">🛡️ Admin — {{ user.name }}</span>
+  </div>
+
+  <!-- STATS -->
+  <div class="grid-4" style="margin-bottom:2rem">
+    {% for icon,label,val,color in [
+      ('💰','Total Revenue','₹{:,.0f}'.format(total_rev), '#0D7377'),
+      ('✈️','Active Trips', active_trips, '#4A90E2'),
+      ('👥','Total Clients', clients|length, '#9B59B6'),
+      ('📩','New Inquiries', new_inq, '#E67E22'),
+    ] %}
+    <div class="stat-card" style="border-top:4px solid {{ color }}">
+      <div style="font-size:1.75rem;margin-bottom:.5rem">{{ icon }}</div>
+      <div class="stat-val" style="color:{{ color }}">{{ val }}</div>
+      <div class="stat-lbl">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid-2" style="margin-bottom:2rem">
+    <!-- Recent bookings -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h3 style="font-size:16px;color:var(--deep)">Recent Bookings</h3>
+        <a href="{{ url_for('admin_bookings') }}" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Client</th><th>Trip</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for b in bookings %}
+          <tr>
+            <td>{{ b.client_name }}</td>
+            <td>{{ b.trip_title }}</td>
+            <td><strong>₹{{ "{:,.0f}".format(b.amount) }}</strong></td>
+            <td><span class="badge {{ 'badge-green' if b.status=='confirmed' else 'badge-yellow' }}">{{ b.status }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1.5rem">No bookings yet</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Trip occupancy -->
+    <div class="card">
+      <h3 style="font-size:16px;color:var(--deep);margin-bottom:1rem">Trip Occupancy</h3>
+      {% for trip in trips[:6] %}
+      {% set pct = ((trip.booked_seats / trip.seats) * 100)|int if trip.seats > 0 else 0 %}
+      <div class="occ-bar">
+        <div class="occ-label">
+          <span>{{ trip.image }} {{ trip.title }}</span>
+          <span style="color:var(--muted)">{{ trip.booked_seats }}/{{ trip.seats }}</span>
+        </div>
+        <div class="progress">
+          <div class="progress-bar {{ 'progress-danger' if pct>=90 else ('progress-warn' if pct>=60 else 'progress-teal') }}" style="width:{{ pct }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Latest inquiries -->
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <h3 style="font-size:16px;color:var(--deep)">Latest Inquiries</h3>
+      <a href="{{ url_for('admin_inquiries') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% for inq in inquiries %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--cream)">
+      <div>
+        <p style="font-weight:600;font-size:14px;color:var(--deep)">{{ inq.name }}</p>
+        <p style="font-size:12px;color:var(--muted)">{{ inq.message[:70] }}{% if inq.message|length>70 %}…{% endif %}</p>
+      </div>
+      <span class="badge {{ 'badge-yellow' if inq.status=='new' else 'badge-green' }}">{{ inq.status }}</span>
+    </div>
+    {% else %}
+    <p style="color:var(--muted);text-align:center;padding:1rem">No inquiries yet</p>
+    {% endfor %}
+  </div>
+
+</div>
+</main>
+{% endblock %}

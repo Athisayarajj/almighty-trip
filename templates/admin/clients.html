@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Clients – Admin{% endblock %}
+{% block content %}
+<main>
+<div class="container">
+  <div class="page-header">
+    <div><h1 class="page-title">Clients</h1><p class="page-sub">{{ clients|length }} registered client(s)</p></div>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Client</th><th>Email</th><th>Phone</th><th>Joined</th><th>Bookings</th><th>Total Spent</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for c in clients %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0">
+                {{ c.name[:2].upper() }}
+              </div>
+              <strong>{{ c.name }}</strong>
+            </div>
+          </td>
+          <td style="font-size:13px">{{ c.email }}</td>
+          <td style="font-size:13px">{{ c.phone or '—' }}</td>
+          <td style="font-size:13px">{{ c.joined }}</td>
+          <td><span class="badge badge-blue">{{ c.booking_count }}</span></td>
+          <td><strong style="color:var(--teal)">₹{{ "{:,.0f}".format(c.total_spent) }}</strong></td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="{{ url_for('admin_client_detail', cid=c.id) }}" class="btn btn-outline btn-sm">View</a>
+              <form method="POST" action="{{ url_for('admin_client_delete', cid=c.id) }}" onsubmit="return confirm('Remove {{ c.name }}? All their bookings will also be deleted.')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No clients yet</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</main>
+{% endblock %}

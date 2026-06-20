@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Bookings – Admin{% endblock %}
+{% block content %}
+<main>
+<div class="container">
+  <div class="page-header">
+    <div><h1 class="page-title">All Bookings</h1><p class="page-sub">{{ bookings|length }} booking(s) total</p></div>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Client</th><th>Trip</th><th>Date</th><th>Pax</th><th>Amount</th><th>Status</th><th>Change Status</th></tr></thead>
+        <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td><span style="font-family:monospace;background:var(--cream);padding:2px 8px;border-radius:4px">#{{ b.id }}</span></td>
+          <td>
+            <strong style="font-size:13px">{{ b.client_name }}</strong>
+            <p style="font-size:11px;color:var(--muted);margin:0">{{ b.client_email }}</p>
+          </td>
+          <td><span style="font-size:1.2rem">{{ b.image }}</span> {{ b.trip_title }}</td>
+          <td style="font-size:13px">{{ b.booked_on }}</td>
+          <td>{{ b.passengers }}</td>
+          <td><strong>₹{{ "{:,.0f}".format(b.amount) }}</strong></td>
+          <td><span class="badge {{ 'badge-green' if b.status=='confirmed' else ('badge-red' if b.status=='cancelled' else 'badge-yellow') }}">{{ b.status }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_booking_status', bid=b.id) }}" style="display:flex;gap:4px">
+              <select class="form-control" name="status" style="font-size:12px;padding:5px 8px">
+                {% for st in ['confirmed','pending','cancelled'] %}
+                <option value="{{ st }}" {{ 'selected' if b.status==st }}>{{ st }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-primary btn-sm">✓</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted)">No bookings yet</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</main>
+{% endblock %}

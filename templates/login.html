@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Sign In – Almighty Trip Planner{% endblock %}
+{% block extra_css %}
+<style>
+.login-bg{min-height:calc(100vh - 64px);background:linear-gradient(160deg,#1A1A2E 0%,#0F2040 60%,#0D4060 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem}
+.portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;max-width:640px;width:100%}
+.portal-card{border-radius:16px;padding:2.5rem 2rem;cursor:pointer;text-align:center;transition:.2s;border:2px solid transparent}
+.portal-card:hover{transform:translateY(-4px)}
+.portal-admin{background:rgba(200,169,126,.08);border-color:#C8A97E}
+.portal-admin:hover{background:rgba(200,169,126,.16)}
+.portal-client{background:rgba(13,115,119,.08);border-color:#0D7377}
+.portal-client:hover{background:rgba(13,115,119,.18)}
+.portal-avatar{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.75rem;margin:0 auto 1.25rem}
+.portal-avatar.admin-av{background:linear-gradient(135deg,#C8A97E,#A07840)}
+.portal-avatar.client-av{background:linear-gradient(135deg,#0D7377,#085050)}
+.portal-name{font-size:1.15rem;font-weight:700;margin-bottom:.5rem}
+.portal-desc{font-size:13px;color:#8899aa;line-height:1.6}
+.portal-cta{margin-top:1.5rem;padding:9px 22px;border-radius:8px;display:inline-block;font-size:13px;font-weight:700}
+.portal-cta.admin{background:#C8A97E;color:#1A1A2E}
+.portal-cta.client{background:#0D7377;color:#fff}
+
+/* form panel */
+.form-panel{width:460px;max-width:100%}
+.form-header{border-radius:14px 14px 0 0;padding:1.25rem 1.75rem;display:flex;align-items:center;gap:12px}
+.form-header.admin-h{background:rgba(200,169,126,.12);border:1.5px solid #C8A97E;border-bottom:none}
+.form-header.client-h{background:rgba(13,115,119,.15);border:1.5px solid #0D7377;border-bottom:none}
+.form-body{background:#fff;border-radius:0 0 14px 14px;padding:1.75rem;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.form-body.admin-b{border:1.5px solid #C8A97E;border-top:none}
+.form-body.client-b{border:1.5px solid #0D7377;border-top:none}
+.back-btn{margin-left:auto;background:rgba(255,255,255,.15);border:none;color:#fff;cursor:pointer;border-radius:6px;padding:6px 12px;font-size:16px;text-decoration:none;line-height:1}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:44px}
+.pw-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px}
+.demo-box{background:var(--cream);border-radius:8px;padding:12px 14px;font-size:12px;margin-top:1rem}
+.demo-btn{display:block;border:1px solid #d8d0c4;border-radius:6px;padding:5px 10px;cursor:pointer;font-size:12px;color:#0D7377;background:#fff;text-align:left;width:100%;font-family:inherit;margin-top:5px}
+.demo-btn:hover{background:#f0faf9}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-bg">
+
+{% if not portal or portal == 'choose' %}
+<!-- ── PORTAL SELECTION ── -->
+<div style="text-align:center;margin-bottom:3rem">
+  <div style="font-size:3rem;margin-bottom:.75rem">✈️</div>
+  <h1 style="color:#C8A97E;font-size:2rem;margin-bottom:.5rem">Welcome Back</h1>
+  <p style="color:#8899bb;font-size:15px">Choose how you'd like to sign in</p>
+</div>
+<div class="portal-grid">
+  <a href="{{ url_for('login', portal='admin') }}" style="text-decoration:none">
+    <div class="portal-card portal-admin">
+      <div class="portal-avatar admin-av">🛡️</div>
+      <div class="portal-name" style="color:#C8A97E">Admin Portal</div>
+      <div class="portal-desc">Manage trips, bookings, clients and inquiries</div>
+      <div class="portal-cta admin">Sign In as Admin →</div>
+    </div>
+  </a>
+  <a href="{{ url_for('login', portal='client') }}" style="text-decoration:none">
+    <div class="portal-card portal-client">
+      <div class="portal-avatar client-av">🌍</div>
+      <div class="portal-name" style="color:#4ECDC4">Client Portal</div>
+      <div class="portal-desc">Explore destinations, book trips and track journeys</div>
+      <div class="portal-cta client">Sign In as Client →</div>
+    </div>
+  </a>
+</div>
+<p style="color:#556677;font-size:12px;margin-top:2rem">New traveller? <a href="{{ url_for('register') }}" style="color:#4ECDC4;font-weight:600">Create a free account</a></p>
+
+{% else %}
+<!-- ── LOGIN FORM ── -->
+{% set is_admin = (portal == 'admin') %}
+<div class="form-panel">
+  <div class="form-header {{ 'admin-h' if is_admin else 'client-h' }}">
+    <div style="width:42px;height:42px;border-radius:50%;background:{{ 'linear-gradient(135deg,#C8A97E,#A07840)' if is_admin else 'linear-gradient(135deg,#0D7377,#085050)' }};display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">
+      {{ '🛡️' if is_admin else '🌍' }}
+    </div>
+    <div>
+      <p style="color:{{ '#C8A97E' if is_admin else '#4ECDC4' }};font-weight:700;font-size:15px;margin:0">{{ 'Admin Portal' if is_admin else 'Client Portal' }}</p>
+      <p style="color:#8899aa;font-size:12px;margin:0">{{ 'Full access — manage everything' if is_admin else 'Book trips, track your adventures' }}</p>
+    </div>
+    <a href="{{ url_for('login') }}" class="back-btn" title="Back">←</a>
+  </div>
+
+  <div class="form-body {{ 'admin-b' if is_admin else 'client-b' }}">
+    <form method="POST" action="{{ url_for('login') }}">
+      <input type="hidden" name="portal" value="{{ portal }}"/>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input class="form-control" type="email" name="email" placeholder="{{ 'admin@almightytrip.com' if is_admin else 'you@example.com' }}" value="{{ request.form.get('email','') }}" required autofocus/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input class="form-control" type="password" name="password" id="pw" placeholder="••••••••" required/>
+          <button type="button" class="pw-eye" onclick="togglePw()">👁️</button>
+        </div>
+      </div>
+      <button type="submit" class="btn {{ 'btn-gold' if is_admin else 'btn-primary' }}" style="width:100%;justify-content:center;padding:13px;font-size:15px;margin-top:.5rem">
+        {{ '🛡️ Sign In as Admin' if is_admin else '🌍 Sign In as Client' }}
+      </button>
+    </form>
+
+    <!-- Demo credentials -->
+    <div class="demo-box">
+      <p style="font-weight:700;color:var(--muted);margin-bottom:4px">🔑 Demo credentials:</p>
+      {% if is_admin %}
+      <button class="demo-btn" onclick="fill('admin@almightytrip.com','Admin@2025')">🛡️ admin@almightytrip.com / Admin@2025</button>
+      {% else %}
+      <button class="demo-btn" onclick="fill('priya@example.com','Priya@123')">👤 Priya Sharma — priya@example.com</button>
+      <button class="demo-btn" onclick="fill('rahul@example.com','Rahul@123')">👤 Rahul Mehta — rahul@example.com</button>
+      {% endif %}
+    </div>
+
+    {% if not is_admin %}
+    <p style="text-align:center;margin-top:1rem;font-size:13px;color:var(--muted)">
+      New here? <a href="{{ url_for('register') }}" style="color:var(--teal);font-weight:700">Create Account</a>
+    </p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePw(){
+  const pw=document.getElementById('pw');
+  pw.type=pw.type==='password'?'text':'password';
+}
+function fill(email,pw){
+  const f=document.querySelector('form');
+  f.email.value=email; f.password.value=pw;
+  f.submit();
+}
+</script>
+{% endblock %}

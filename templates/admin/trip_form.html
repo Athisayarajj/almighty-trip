@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if trip else 'Add' }} Trip – Admin{% endblock %}
+{% block extra_css %}
+<style>
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.full{grid-column:1/-1}
+.preview-card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.08);border:1px solid rgba(0,0,0,.06)}
+.preview-thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;background:linear-gradient(135deg,#0D7377,#1A1A2E)}
+.preview-body{padding:1rem}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.emoji-btn{font-size:1.5rem;padding:6px 9px;border-radius:8px;border:2px solid transparent;background:var(--cream);cursor:pointer;transition:.1s}
+.emoji-btn.selected{border-color:var(--teal);background:#e8f5f4}
+.emoji-btn:hover{border-color:#aaa}
+</style>
+{% endblock %}
+
+{% block content %}
+<main>
+<div class="container" style="max-width:1000px">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ '✏️ Edit Trip' if trip else '➕ Add New Trip' }}</h1>
+      <p class="page-sub">{{ trip.title if trip else 'Fill in the details below' }}</p>
+    </div>
+    <a href="{{ url_for('admin_trips') }}" class="btn btn-outline">← Back to Trips</a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:1.5rem;align-items:start">
+
+    <!-- FORM -->
+    <div class="card">
+      <form method="POST">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>Trip Title *</label>
+            <input class="form-control" name="title" id="f-title" value="{{ trip.title if trip else '' }}" placeholder="e.g. Bali Bliss" required/>
+          </div>
+          <div class="form-group full">
+            <label>Destination *</label>
+            <input class="form-control" name="destination" id="f-dest" value="{{ trip.destination if trip else '' }}" placeholder="e.g. Bali, Indonesia" required/>
+          </div>
+          <div class="form-group">
+            <label>Duration</label>
+            <input class="form-control" name="duration" id="f-dur" value="{{ trip.duration if trip else '' }}" placeholder="e.g. 5 days"/>
+          </div>
+          <div class="form-group">
+            <label>Start Date *</label>
+            <input class="form-control" type="date" name="start_date" id="f-date" value="{{ trip.start_date if trip else '' }}" required/>
+          </div>
+          <div class="form-group">
+            <label>Price per Person (₹) *</label>
+            <input class="form-control" type="number" name="price" id="f-price" value="{{ trip.price|int if trip else '' }}" placeholder="e.g. 18000" min="0" required/>
+          </div>
+          <div class="form-group">
+            <label>Total Seats *</label>
+            <input class="form-control" type="number" name="seats" id="f-seats" value="{{ trip.seats if trip else '' }}" placeholder="e.g. 10" min="1" required/>
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select class="form-control" name="category" id="f-cat">
+              {% for cat in ['Beach','Nature','Culture','Adventure'] %}
+              <option value="{{ cat }}" {{ 'selected' if trip and trip.category==cat else '' }}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select class="form-control" name="status" id="f-status">
+              <option value="active" {{ 'selected' if not trip or trip.status=='active' }}>Active (visible to clients)</option>
+              <option value="draft" {{ 'selected' if trip and trip.status=='draft' }}>Draft (hidden)</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Description</label>
+            <textarea class="form-control" name="description" rows="3" placeholder="Short description of the trip...">{{ trip.description if trip else '' }}</textarea>
+          </div>
+
+          <!-- Emoji picker -->
+          <div class="form-group full">
+            <label>Trip Icon</label>
+            <input type="hidden" name="image" id="f-image" value="{{ trip.image if trip else '🌍' }}"/>
+            <div class="emoji-grid" id="emoji-grid">
+              {% for em in ['🌴','🛶','🏰','🏔️','🎉','🌍','🏖️','🗺️','🚢','🌅','🏕️','🎭','🌊','🦁','🕌','☕','🎪','🦋'] %}
+              <button type="button" class="emoji-btn {{ 'selected' if (trip and trip.image==em) or (not trip and em=='🌍') }}" onclick="pickEmoji('{{ em }}')">{{ em }}</button>
+              {% endfor %}
+            </div>
+            <input class="form-control" id="custom-emoji" style="width:80px;margin-top:8px;text-align:center;font-size:1.2rem" placeholder="✏️" oninput="pickEmoji(this.value)" value="{{ trip.image if trip else '' }}"/>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:.5rem">
+          <button type="submit" class="btn {{ 'btn-dark' if trip else 'btn-primary' }}" style="min-width:160px;justify-content:center;padding:12px">
+            {{ '💾 Save Changes' if trip else '➕ Add Trip' }}
+          </button>
+          <a href="{{ url_for('admin_trips') }}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- LIVE PREVIEW -->
+    <div>
+      <p style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">Live Preview</p>
+      <div class="preview-card">
+        <div class="preview-thumb" id="prev-thumb">{{ trip.image if trip else '🌍' }}</div>
+        <div class="preview-body">
+          <span class="badge badge-blue" id="prev-cat">{{ trip.category if trip else 'Beach' }}</span>
+          <h3 id="prev-title" style="margin:.5rem 0 .25rem;font-size:15px;color:var(--deep)">{{ trip.title if trip else 'Trip Title' }}</h3>
+          <p id="prev-dest" style="font-size:12px;color:var(--muted);margin-bottom:5px">📍 {{ trip.destination if trip else 'Destination' }}</p>
+          <p id="prev-dur" style="font-size:12px;color:var(--muted);margin-bottom:5px">⏱ {{ trip.duration if trip else 'Duration' }} &nbsp;·&nbsp; 📅 <span id="prev-date">{{ trip.start_date if trip else '—' }}</span></p>
+          <p id="prev-seats" style="font-size:12px;color:var(--muted);margin-bottom:10px">💺 {{ trip.seats if trip else '?' }} seats</p>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong id="prev-price" style="color:var(--teal);font-size:16px">{{ '₹{:,.0f}'.format(trip.price) if trip else '₹ —' }}</strong>
+            <span id="prev-status" class="badge badge-green">{{ trip.status if trip else 'active' }}</span>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--muted);margin-top:12px;text-align:center">Updates as you type</p>
+    </div>
+
+  </div>
+</div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function pickEmoji(em){
+  document.getElementById('f-image').value=em;
+  document.getElementById('prev-thumb').textContent=em;
+  document.querySelectorAll('.emoji-btn').forEach(b=>b.classList.remove('selected'));
+  const btn=Array.from(document.querySelectorAll('.emoji-btn')).find(b=>b.textContent===em);
+  if(btn) btn.classList.add('selected');
+}
+function fmt(n){return Number(n).toLocaleString('en-IN')}
+function wire(id,prevId,transform){
+  const el=document.getElementById(id);
+  const prev=document.getElementById(prevId);
+  if(!el||!prev)return;
+  el.addEventListener('input',()=>{
+    prev.textContent=transform?transform(el.value):el.value||'—';
+  });
+}
+wire('f-title','prev-title');
+wire('f-dest','prev-dest');
+wire('f-dur','prev-dur');
+wire('f-date','prev-date');
+wire('f-seats','prev-seats',v=>v?v+' seats':'? seats');
+wire('f-price','prev-price',v=>v?'₹'+fmt(v):'₹ —');
+wire('f-cat','prev-cat');
+document.getElementById('f-status')?.addEventListener('change',function(){
+  const el=document.getElementById('prev-status');
+  el.textContent=this.value;
+  el.className='badge '+(this.value==='active'?'badge-green':'badge-yellow');
+});
+</script>
+{% endblock %}

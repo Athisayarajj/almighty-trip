@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Manage Trips – Admin{% endblock %}
+{% block content %}
+<main>
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Manage Trips</h1>
+      <p class="page-sub">{{ trips|length }} trip(s) found</p>
+    </div>
+    <a href="{{ url_for('admin_trip_add') }}" class="btn btn-primary">＋ Add New Trip</a>
+  </div>
+
+  <!-- Filters -->
+  <form method="GET" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center">
+    <input class="form-control" name="q" value="{{ q }}" placeholder="🔍 Search trips..." style="max-width:260px"/>
+    {% for st in ['all','active','draft'] %}
+    <button type="submit" name="status" value="{{ st }}" class="btn {{ 'btn-primary' if status==st else 'btn-outline' }} btn-sm" style="text-transform:capitalize">{{ st }}</button>
+    {% endfor %}
+  </form>
+
+  <div class="card" style="padding:0">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Trip</th><th>Destination</th><th>Category</th>
+            <th>Price</th><th>Start Date</th><th>Occupancy</th>
+            <th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for trip in trips %}
+        {% set pct = ((trip.booked_seats / trip.seats)*100)|int if trip.seats>0 else 0 %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:1.6rem">{{ trip.image }}</span>
+              <div>
+                <strong style="color:var(--deep);font-size:14px">{{ trip.title }}</strong>
+                <p style="font-size:11px;color:var(--muted);margin:0">{{ trip.duration }}</p>
+              </div>
+            </div>
+          </td>
+          <td style="font-size:13px">📍 {{ trip.destination }}</td>
+          <td><span class="badge badge-blue">{{ trip.category }}</span></td>
+          <td><strong style="color:var(--teal)">₹{{ "{:,.0f}".format(trip.price) }}</strong></td>
+          <td style="font-size:13px">{{ trip.start_date }}</td>
+          <td style="min-width:110px">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">{{ trip.booked_seats }}/{{ trip.seats }} ({{ pct }}%)</div>
+            <div class="progress">
+              <div class="progress-bar {{ 'progress-danger' if pct>=90 else ('progress-warn' if pct>=60 else 'progress-teal') }}" style="width:{{ pct }}%"></div>
+            </div>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('admin_trip_toggle', tid=trip.id) }}" style="display:inline">
+              <button type="submit" class="badge {{ 'badge-green' if trip.status=='active' else 'badge-yellow' }}" style="cursor:pointer;border:none;font-family:inherit;padding:5px 12px" title="Click to toggle">
+                {{ '● active' if trip.status=='active' else '○ draft' }}
+              </button>
+            </form>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="{{ url_for('admin_trip_edit', tid=trip.id) }}" class="btn btn-dark btn-sm">✏️ Edit</a>
+              <form method="POST" action="{{ url_for('admin_trip_delete', tid=trip.id) }}" onsubmit="return confirm('Delete {{ trip.title }}? This cannot be undone.')">
+                <button type="submit" class="btn btn-danger btn-sm">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted)">No trips found</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</main>
+{% endblock %}
